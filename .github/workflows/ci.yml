@@ -1,0 +1,36 @@
+name: Lab 2 AI Analysis CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  analyze-bug:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install requests python-dotenv
+
+    - name: Run AI Analysis
+      env:
+        XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+      run: |
+        # Only run if the secret is available
+        if [ -n "$XAI_API_KEY" ]; then
+          python scripts/analyze_bug.py
+        else
+          echo "XAI_API_KEY not found in secrets. Skipping analysis step."
+        fi
